@@ -1,6 +1,8 @@
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
 import os
+
+from fastapi import FastAPI
+from pydantic import BaseModel, ConfigDict, Field
+
 
 from dotenv import load_dotenv
 
@@ -8,6 +10,7 @@ load_dotenv()
 APP_NAME = os.getenv("APP_NAME", "API")
 
 class Question(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     text: str = Field(title="Question text", min_length=5, max_length=500)
 
 
@@ -19,7 +22,7 @@ async def home():
     return {"message": f"{APP_NAME} fonctionne"}
 
 
-@app.get("/sante")
+@app.get("/health")
 async def health_check():
     return {"status": "OK"}
 
