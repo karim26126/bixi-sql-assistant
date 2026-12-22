@@ -1,7 +1,8 @@
+DROP TABLE IF EXISTS trips, stations;
 CREATE TABLE stations (
     station_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name TEXT NOT NULL,
-    borough TEXT NOT NULL,
+    name TEXT NOT NULL UNIQUE,
+    borough TEXT,
     latitude DOUBLE PRECISION NOT NULL,
     longitude DOUBLE PRECISION NOT NULL
 );
