@@ -40,3 +40,6 @@ SELECT
 FROM raw_trips r
 JOIN stations s ON s.name = r.start_station_name
 LEFT JOIN stations e ON e.name = r.end_station_name;
+
+CREATE INDEX IF NOT EXISTS idx_trips_started_at ON trips (started_at);
+ANALYZE trips;
