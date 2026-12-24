@@ -27,9 +27,11 @@ counted AS (
     GROUP BY name, borough, latitude, longitude
 )
 -- Une seule ligne par nom : avec arrondissement si possible, puis la plus fréquente
-SELECT DISTINCT ON (name) name, borough, latitude, longitude
+SELECT DISTINCT ON (LOWER(name)) name, borough, latitude, longitude
 FROM counted
-ORDER BY name, (borough IS NULL), nb DESC;
+ORDER BY LOWER(name), (borough IS NULL), nb DESC;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_stations_name_lower ON stations (LOWER(name));
 
 INSERT INTO trips (start_station_id, end_station_id, started_at, ended_at)
 SELECT
@@ -38,8 +40,8 @@ SELECT
     to_timestamp(r.started_at::bigint / 1000.0),
     to_timestamp(r.ended_at::bigint / 1000.0)
 FROM raw_trips r
-JOIN stations s ON s.name = r.start_station_name
-LEFT JOIN stations e ON e.name = r.end_station_name;
+JOIN stations s ON LOWER(s.name) = LOWER(r.start_station_name)
+LEFT JOIN stations e ON LOWER(e.name) = LOWER(r.end_station_name);
 
 CREATE INDEX IF NOT EXISTS idx_trips_started_at ON trips (started_at);
 ANALYZE trips;
