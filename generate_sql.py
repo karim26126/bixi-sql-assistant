@@ -1,0 +1,43 @@
+import anthropic
+from dotenv import load_dotenv
+
+load_dotenv()
+
+client = anthropic.Anthropic()
+
+SYSTEM_PROMPT = """
+Tu traduis des questions sur le réseau BIXI en SQL PostgreSQL.
+
+Schéma de la base :
+CREATE TABLE stations (
+    station_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    borough TEXT,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL
+);
+
+CREATE TABLE trips(
+    trip_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    start_station_id INTEGER NOT NULL REFERENCES stations(station_id),
+    end_station_id INTEGER REFERENCES stations(station_id),
+    started_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ
+);
+
+Réponds uniquement avec une seule requête SELECT, sans explication ni bloc de code.
+"""
+
+
+def generate_sql(question: str) -> str:
+    message = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=2000,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": question}],
+    )
+    return "".join(block.text for block in message.content if block.type == "text").strip()
+
+
+if __name__ == "__main__":
+    print(generate_sql("Combien de trajets ont été faits en juillet 2025 ?"))
