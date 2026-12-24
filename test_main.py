@@ -3,22 +3,26 @@ from main import app, APP_NAME
 
 client = TestClient(app)
 
-def test_read_main():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json() == {"message": f"{APP_NAME} fonctionne"}
-
-
 def test_health_check():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "OK"}
 
 
-def test_ask_question():
-    response = client.post("/ask", json={"text": "Quelle est la capitale de la France ?"})
+def test_ask_question(monkeypatch):
+    monkeypatch.setattr("main.generate_sql", lambda question: "SELECT 42 AS nb")
+    monkeypatch.setattr("main.run_query", lambda sql: (["nb"], [(42,)]))
+    monkeypatch.setattr("main.write_answer", lambda question, columns, rows: "Il y en a 42.")
+
+    response = client.post("/ask", json={"text": "Combien de trajets en juillet ?"})
+
     assert response.status_code == 200
-    assert response.json() == {"response": "tu as demandé : Quelle est la capitale de la France ?"}
+    assert response.json() == {
+        "answer": "Il y en a 42.",
+        "sql": "SELECT 42 AS nb",
+        "columns": ["nb"],
+        "rows": [[42]],
+    }
 
 def test_ask_question_vide():
     response = client.post("/ask", json={"text": ""})

@@ -2,7 +2,9 @@ import os
 
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
-
+from generate_sql import generate_sql
+from run_query import run_query
+from write_answer import write_answer
 
 from dotenv import load_dotenv
 
@@ -17,17 +19,15 @@ class Question(BaseModel):
 app = FastAPI()
 
 
-@app.get("/")
-async def home():
-    return {"message": f"{APP_NAME} fonctionne"}
-
-
 @app.get("/health")
 async def health_check():
     return {"status": "OK"}
 
 
 @app.post("/ask")
-async def ask_question(question: Question):
-    return {"response": f"tu as demandé : {question.text}"}
+def ask_question(question: Question):
+    sql = generate_sql(question.text)
+    columns, rows = run_query(sql)
+    answer = write_answer(question.text, columns, rows)
+    return {"answer": answer, "sql": sql, "columns": columns, "rows": rows}
 
