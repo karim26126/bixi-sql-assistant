@@ -57,19 +57,20 @@ Get-Content permissions.sql | docker compose exec -T db psql -U bixi -d bixi
 
 | Table | Contenu | Lignes |
 |---|---|---|
-| `stations` | Une ligne par station : nom, arrondissement, position | 1 303 |
+| `stations` | Une ligne par station : nom, arrondissement, position | 1 296 |
 | `trips` | Un trajet : stations de départ et d'arrivée, début et fin | 14 249 363 |
 
 ### Ce que l'exploration a révélé
 
 - **Des stations changent de position.** 141 noms de stations de départ ont plusieurs positions dans l'année. L'écart dépasse 150 m pour une seule d'entre elles (Jeanne-Mance / Van Horne, environ 400 m). Un simple `SELECT DISTINCT` aurait créé des doublons.
+- **Des stations sont écrites de deux façons.** 7 stations apparaissaient en double à cause d'une majuscule (`University / des Pins` et `University / Des Pins`), et leurs trajets étaient répartis entre les deux. Elles sont maintenant fusionnées.
 - **Des trajets n'ont pas de fin.** 51 822 trajets (0,4 %) n'ont pas d'heure d'arrivée.
 - **Des stations n'ont pas d'arrondissement.** C'est le cas de 5 stations, dont `cyclo` et `MTL-lab-20-docks`, qui semblent être des stations internes ou de test.
 - **Les noms d'arrondissement sont irréguliers :** `Rosemont - La Petite-Patrie`, `Villeray—Saint-Michel—Parc-Extension`, `LÎle-Bizard - Sainte-Geneviève`. La colonne contient aussi des villes, comme Laval et Longueuil.
 
 ### Choix de conception
 
-- **Une ligne par nom de station**, avec sa position la plus fréquente. Les questions portent sur des noms, et une contrainte `UNIQUE` empêche les doublons.
+- **Une ligne par nom de station**, avec sa position la plus fréquente. Les questions portent sur des noms, et un index unique sur le nom en minuscules empêche les doublons.
 - **Import en deux temps.** Le CSV est copié tel quel dans `raw_trips` (tout en texte) avec `COPY`, puis transformé en SQL. Une valeur inattendue ne bloque pas le chargement.
 - **La durée n'est pas stockée**, parce qu'elle se calcule à partir du début et de la fin.
 - **Un index sur `started_at`** a réduit d'environ moitié le temps de la requête mesurée.
