@@ -1,10 +1,12 @@
 import os
+import time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from generate_sql import generate_sql
 from run_query import run_query
 from write_answer import write_answer
+from question_log import log_question
 
 from dotenv import load_dotenv
 
@@ -26,8 +28,19 @@ async def health_check():
 
 @app.post("/ask")
 def ask_question(question: Question):
-    sql = generate_sql(question.text)
-    columns, rows = run_query(sql)
-    answer = write_answer(question.text, columns, rows)
+    start = time.perf_counter()
+    sql = None
+    error = None
+    try:
+        sql = generate_sql(question.text)
+        columns, rows = run_query(sql)
+        answer = write_answer(question.text, columns, rows)
+    except Exception as exc:
+        error = str(exc)
+        raise HTTPException(status_code=502, detail="Impossible de répondre à cette question") from exc
+    finally:
+        duration = time.perf_counter() - start
+        log_question(question.text, sql, error, duration)
+
     return {"answer": answer, "sql": sql, "columns": columns, "rows": rows}
 

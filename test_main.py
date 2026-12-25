@@ -13,6 +13,7 @@ def test_ask_question(monkeypatch):
     monkeypatch.setattr("main.generate_sql", lambda question: "SELECT 42 AS nb")
     monkeypatch.setattr("main.run_query", lambda sql: (["nb"], [(42,)]))
     monkeypatch.setattr("main.write_answer", lambda question, columns, rows: "Il y en a 42.")
+    monkeypatch.setattr("main.log_question", lambda *args: None)
 
     response = client.post("/ask", json={"text": "Combien de trajets en juillet ?"})
 
