@@ -40,7 +40,7 @@ CASES = [
     {
         "id": 4,
         "difficulty": "moyenne",
-        "question": "Combien de trajets par mois ?",
+        "question": "Combien de trajets par mois ? Donne le numéro du mois.",
         "sql": """
             SELECT
                 EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto') AS mois,

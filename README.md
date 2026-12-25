@@ -2,14 +2,15 @@
 
 Un assistant qui répond en français à des questions sur le réseau BIXI, en générant et en exécutant du SQL sur 14,2 millions de trajets réels.
 
-> **En cours.** La base de données et la génération de SQL par un LLM fonctionnent. Prochaines étapes : brancher le tout dans l'API, mesurer la précision avec des evals, puis déployer une démo.
+> **En cours.** L'API répond à des questions en français, et sa précision est mesurée par des evals. Prochaines étapes : élargir le jeu de questions, renforcer la sécurité, puis déployer une démo.
 
-## Fonctionnement visé
+## Fonctionnement
 
 1. L'utilisateur envoie une question à l'API (`POST /ask`).
 2. Un LLM (Claude Haiku 5.5) la traduit en SQL à partir du schéma de la base.
 3. La requête est exécutée avec un compte en lecture seule.
-4. Le résultat est reformulé en français, avec le SQL utilisé.
+4. Le modèle reformule le résultat en français. L'API renvoie la réponse, le SQL et les données brutes.
+5. La question, le SQL, la durée et l'erreur éventuelle sont ajoutés à un journal.
 
 **Technologies :** Python, FastAPI, PostgreSQL 17, Docker, API Claude, pytest.
 
@@ -51,7 +52,17 @@ Quitter avec `\q`, puis donner les droits :
 Get-Content permissions.sql | docker compose exec -T db psql -U bixi -d bixi
 ```
 
-**Tests :** `pytest`
+**6. Lancement**
+
+```powershell
+fastapi dev main.py
+```
+
+L'API se teste ensuite sur `http://127.0.0.1:8000/docs`, avec l'endpoint `POST /ask`.
+
+**Tests :** `pytest` (le modèle et la base sont simulés, donc sans coût)
+
+**Evals :** `python -m evals.run_evals` (appelle le vrai modèle, environ 0,01 $ US par série)
 
 ## Données
 
@@ -90,11 +101,26 @@ Le SQL généré par le LLM n'est jamais considéré comme sûr. Il s'exécute a
 | Requête de référence (heure de Montréal) | 2 330 152 |
 | Requête générée (juillet en UTC) | 2 326 483 |
 
-Le modèle a compté la soirée du 30 juin et oublié celle du 31 juillet. L'écart n'est que de 0,16 %, sans aucun message d'erreur : seule une réponse de référence permet de le détecter. C'est la raison d'être des evals de ce projet, dont les premières requêtes de référence sont dans `reference_queries.sql`.
+Le modèle a compté la soirée du 30 juin et oublié celle du 31 juillet. L'écart n'est que de 0,16 %, sans aucun message d'erreur : seule une réponse de référence permet de le détecter. C'est la raison d'être des evals de ce projet, dont les requêtes de référence sont dans `evals/cases.py`.
 
 ### Evals
 
-À venir : score de précision, version par version.
+Chaque question a une requête de référence écrite et vérifiée à la main. Le script exécute cette requête et celle du modèle, puis compare les **résultats**, pas le texte du SQL. Chaque question est posée 3 fois, parce que le modèle ne répond pas toujours de la même façon.
+
+| Version | Changement | Score |
+|---|---|---|
+| v1 | Schéma de la base seulement | 67 % (20/30) |
+| v2 | Consigne de convertir les dates à l'heure de Montréal | 100 % (30/30) |
+
+Toutes les erreurs de la v1 venaient du fuseau horaire. L'une des questions réussissait 2 fois sur 3 : un seul essai aurait pu cacher le problème.
+
+**Ce qui compte comme une bonne réponse :** les valeurs attendues doivent toutes être présentes, avec le même nombre de lignes. Le nom des colonnes, leur ordre, l'ordre des lignes et les colonnes supplémentaires sont ignorés. Les nombres sont arrondis à une décimale.
+
+**Limites actuelles :**
+
+- Le jeu ne compte que 10 questions, dont 4 portent sur le même piège. Un score de 100 % ne prouve donc pas que l'assistant est fiable : le jeu est en cours d'élargissement.
+- La question 4 a été précisée entre la v1 et la v2 (« Donne le numéro du mois »), parce que l'ancienne formulation acceptait plusieurs formats de réponse.
+- Seul le SQL est évalué. La phrase rédigée par le modèle ne l'est pas encore.
 
 ## Source des données
 

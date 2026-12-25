@@ -25,6 +25,9 @@ CREATE TABLE trips(
     ended_at TIMESTAMPTZ
 );
 
+Les dates sont stockées en UTC. Les questions portent sur l'heure de Montréal :
+convertis toujours avec AT TIME ZONE 'America/Toronto' avant d'extraire une date,
+un mois, un jour ou une heure, et avant de filtrer sur une période.
 Réponds uniquement avec une seule requête SELECT, sans explication ni bloc de code.
 """
 
