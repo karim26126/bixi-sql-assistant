@@ -149,7 +149,7 @@ CASES = [
             WHERE ended_at IS NULL
         """,
     },
-    {
+    { 
         "id": 13,
         "difficulty": "difficile",
         "question": "Quel pourcentage des trajets commence la fin de semaine (samedi ou dimanche) ?",
@@ -192,6 +192,46 @@ CASES = [
             LEFT JOIN arrivees a ON a.station_id = s.station_id
             ORDER BY ABS(COALESCE(d.nb, 0) - COALESCE(a.nb, 0)) DESC
             LIMIT 1
+        """,
+    },
+        {
+        "id": 16,
+        "difficulty": "moyenne",
+        "question": "Combien de stations y a-t-il dans la ville de Mont-Royal ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_stations
+            FROM stations
+            WHERE borough = 'Mont-Royal'
+        """,
+    },
+    {
+        "id": 17,
+        "difficulty": "moyenne",
+        "question": "Combien de stations y a-t-il dans Villeray-Saint-Michel-Parc-Extension ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_stations
+            FROM stations
+            WHERE borough = 'Villeray—Saint-Michel—Parc-Extension'
+        """,
+    },
+    {
+        "id": 18,
+        "difficulty": "moyenne",
+        "question": "combien de stations a cote des neiges",
+        "sql": """
+            SELECT COUNT(*) AS nb_stations
+            FROM stations
+            WHERE borough = 'Côte-des-Neiges - Notre-Dame-de-Grâce'
+        """,
+    },
+    {
+        "id": 19,
+        "difficulty": "moyenne",
+        "question": "Combien de stations y a-t-il à NDG ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_stations
+            FROM stations
+            WHERE borough = 'Côte-des-Neiges - Notre-Dame-de-Grâce'
         """,
     },
 

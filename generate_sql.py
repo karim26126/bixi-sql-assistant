@@ -1,5 +1,7 @@
 import anthropic
 from dotenv import load_dotenv
+from functools import cache
+from run_query import run_query
 
 load_dotenv()
 
@@ -31,12 +33,25 @@ un mois, un jour ou une heure, et avant de filtrer sur une période.
 Réponds uniquement avec une seule requête SELECT, sans explication ni bloc de code.
 """
 
+@cache
+def build_system_prompt() -> str:
+    """Ajoute au prompt les noms exacts des arrondissements, lus dans la base."""
+    _, rows = run_query(
+        "SELECT DISTINCT borough FROM stations WHERE borough IS NOT NULL ORDER BY borough"
+    )
+    names = "\n".join(f"- {row[0]}" for row in rows)
+    return (
+        f"{SYSTEM_PROMPT}\n"
+        "Valeurs possibles de stations.borough (arrondissements et villes), à recopier exactement :\n"
+        f"{names}"
+    )
+
 
 def generate_sql(question: str) -> str:
     message = client.messages.create(
         model="claude-haiku-5-5",
         max_tokens=2000,
-        system=SYSTEM_PROMPT,
+        system=build_system_prompt(),
         messages=[{"role": "user", "content": question}],
     )
     return "".join(block.text for block in message.content if block.type == "text").strip()
