@@ -15,3 +15,8 @@ def test_mauvais_nombre():
     expected = [("Berri", 5)]
     actual = [("Berri", 10)]
     assert same_result(expected, actual) is False
+
+def test_ordre_different():
+    expected = [("Berri", 10), ("Laurier", 5)]
+    actual = [("Laurier", 5), ("Berri", 10)]
+    assert same_result(expected, actual) is True

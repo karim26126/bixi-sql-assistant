@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from main import app, APP_NAME
+from generate_sql import clean_sql
 
 client = TestClient(app)
 
@@ -32,3 +33,11 @@ def test_ask_question_vide():
 def test_ask_question_rempli_espaces():
     response = client.post("/ask", json={"text": "     "})
     assert response.status_code == 422
+
+
+def test_retire_les_balises():
+    assert clean_sql("```sql\nSELECT 1\n```") == "SELECT 1"
+
+
+def test_sql_sans_balises_inchange():
+    assert clean_sql("SELECT 1") == "SELECT 1"

@@ -47,6 +47,14 @@ def build_system_prompt() -> str:
     )
 
 
+def clean_sql(text: str) -> str:
+    """Retire les balises de bloc de code que le modèle ajoute parfois."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.removeprefix("```sql").removeprefix("```").removesuffix("```")
+    return text.strip()
+
+
 def generate_sql(question: str) -> str:
     message = client.messages.create(
         model="claude-haiku-5-5",
@@ -54,7 +62,10 @@ def generate_sql(question: str) -> str:
         system=build_system_prompt(),
         messages=[{"role": "user", "content": question}],
     )
-    return "".join(block.text for block in message.content if block.type == "text").strip()
+    text = "".join(block.text for block in message.content if block.type == "text")
+    return clean_sql(text)
+
+
 
 
 if __name__ == "__main__":
