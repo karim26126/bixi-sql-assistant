@@ -1,15 +1,13 @@
 import time
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+
 from generate_sql import CannotAnswer, generate_sql
+from question_log import log_question
 from run_query import run_query
 from write_answer import write_answer
-from question_log import log_question
 
-from dotenv import load_dotenv
-
-load_dotenv()
-APP_NAME = os.getenv("APP_NAME", "API")
 
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -43,4 +41,3 @@ def ask_question(question: Question):
         log_question(question.text, sql, error, duration)
 
     return {"answer": answer, "sql": sql, "columns": columns, "rows": rows}
-
