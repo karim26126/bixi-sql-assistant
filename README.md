@@ -88,7 +88,7 @@ L'API se teste ensuite sur `http://127.0.0.1:8000/docs`, avec l'endpoint `POST /
 
 ## Sécurité
 
-Le SQL généré par le LLM n'est jamais considéré comme sûr. Il s'exécute avec le rôle `bixi_reader`, qui peut seulement lire `stations` et `trips`, et dont chaque requête est interrompue après 5 secondes. La base refuse donc un `DELETE`, même si le modèle en génère un.
+Le SQL généré par le LLM n'est jamais considéré comme sûr. Il s'exécute avec le rôle `bixi_reader`, qui peut seulement lire `stations` et `trips`, et dont chaque requête est interrompue après 10 secondes. La base refuse donc un `DELETE`, même si le modèle en génère un.
 
 ## Résultats
 
@@ -112,13 +112,21 @@ Chaque question a une requête de référence écrite et vérifiée à la main. 
 | v1 | Schéma de la base seulement | 67 % (20/30) |
 | v2 | Consigne de convertir les dates à l'heure de Montréal | 100 % (30/30) |
 
+Le jeu est ensuite passé à 19 questions, avec des noms abrégés ou mal écrits :
+
+| Version | Changement | Score |
+|---|---|---|
+| v2 | Aucun, nouvelle mesure | 93 % (53/57) |
+| v3 | Noms exacts des arrondissements lus dans la base, et délai maximal de 5 à 10 s | 98 % (56/57) |
+| v4 | Balises de code retirées du SQL généré | 100 % (57/57) |
+
 Toutes les erreurs de la v1 venaient du fuseau horaire. L'une des questions réussissait 2 fois sur 3 : un seul essai aurait pu cacher le problème.
 
 **Ce qui compte comme une bonne réponse :** les valeurs attendues doivent toutes être présentes, avec le même nombre de lignes. Le nom des colonnes, leur ordre, l'ordre des lignes et les colonnes supplémentaires sont ignorés. Les nombres sont arrondis à une décimale.
 
 **Limites actuelles :**
 
-- Le jeu ne compte que 10 questions, dont 4 portent sur le même piège. Un score de 100 % ne prouve donc pas que l'assistant est fiable : le jeu est en cours d'élargissement.
+- Le prompt a été corrigé en regardant ces questions, donc 100 % ne prouve pas que l'assistant réussirait des questions nouvelles. Un jeu caché de 15 questions (`evals/holdout.py`) servira à le mesurer.
 - La question 4 a été précisée entre la v1 et la v2 (« Donne le numéro du mois »), parce que l'ancienne formulation acceptait plusieurs formats de réponse.
 - Seul le SQL est évalué. La phrase rédigée par le modèle ne l'est pas encore.
 

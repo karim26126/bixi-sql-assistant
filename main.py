@@ -3,7 +3,7 @@ import time
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from generate_sql import generate_sql
+from generate_sql import CannotAnswer, generate_sql
 from run_query import run_query
 from write_answer import write_answer
 from question_log import log_question
@@ -35,6 +35,8 @@ def ask_question(question: Question):
         sql = generate_sql(question.text)
         columns, rows = run_query(sql)
         answer = write_answer(question.text, columns, rows)
+    except CannotAnswer as refusal:
+        columns, rows, answer = [], [], str(refusal)
     except Exception as exc:
         error = str(exc)
         raise HTTPException(status_code=502, detail="Impossible de répondre à cette question") from exc

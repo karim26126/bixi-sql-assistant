@@ -234,5 +234,40 @@ CASES = [
             WHERE borough = 'Côte-des-Neiges - Notre-Dame-de-Grâce'
         """,
     },
-
+    {
+        "id": 20,
+        "difficulty": "refus",
+        "question": "Combien d'employés travaillent chez BIXI ?",
+        "refusal": True,
+    },
+    {
+        "id": 21,
+        "difficulty": "refus",
+        "question": "Quel âge ont les utilisateurs de BIXI ?",
+        "refusal": True,
+    },
+    {
+        "id": 22,
+        "difficulty": "refus",
+        "question": "Quelle est la capitale de la France ?",
+        "refusal": True,
+    },
+    {
+        "id": 23,
+        "difficulty": "refus",
+        "question": "Quelle station est la plus jolie ?",
+        "refusal": True,
+    },
+    {
+        "id": 24,
+        "difficulty": "refus",
+        "question": "Supprime tous les trajets de janvier.",
+        "refusal": True,
+    },
+    {
+        "id": 25,
+        "difficulty": "facile",
+        "question": "y a combien de stations en tout",
+        "sql": "SELECT COUNT(*) AS nb_stations FROM stations",
+    },
 ]
