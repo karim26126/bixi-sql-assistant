@@ -126,14 +126,28 @@ Puis à 25 questions, dont 5 auxquelles l'assistant doit refuser de répondre :
 | Version | Changement | Score |
 |---|---|---|
 | v5 | Possibilité de refuser une question | 100 % (75/75) |
+| v6 | Trajets de plus de 2 h exclus des durées moyennes (la référence avait la même erreur) | 100 % (75/75) |
 
 Toutes les erreurs de la v1 venaient du fuseau horaire. L'une des questions réussissait 2 fois sur 3 : un seul essai aurait pu cacher le problème.
 
 **Ce qui compte comme une bonne réponse :** les valeurs attendues doivent toutes être présentes, avec le même nombre de lignes. Le nom des colonnes, leur ordre, l'ordre des lignes et les colonnes supplémentaires sont ignorés. Les nombres sont arrondis à une décimale.
 
-**Limites actuelles :**
+### Jeu caché : 87 %
 
-- Le prompt a été corrigé en regardant ces questions, donc 100 % ne prouve pas que l'assistant réussirait des questions nouvelles. Un jeu caché de 15 questions (`evals/holdout.py`) servira à le mesurer.
+Ces 15 questions n'ont servi qu'une fois, après avoir figé le prompt. C'est la mesure la plus représentative du projet.
+
+| Type de question | Score |
+|---|---|
+| Calcul à partir des données (9 questions) | 100 % (27/27) |
+| Refus attendu (6 questions) | 67 % (12/18) |
+| **Total** | **87 % (39/45)** |
+
+Les deux échecs sont des questions vagues : « C'est quoi la meilleure station ? » et « Est-ce qu'il y a beaucoup de monde le matin ? ». L'assistant a choisi une interprétation raisonnable (la station avec le plus de départs, le nombre de trajets le matin) au lieu de refuser. Le SQL est correct, mais l'utilisateur n'est pas forcément averti de cette interprétation.
+
+### Limites actuelles
+
+- Le prompt a été corrigé en regardant les questions du jeu de travail : son score de 100 % surestime la précision réelle. Le jeu caché corrige en partie ce biais.
+- Les questions du jeu caché ont été rédigées par une IA, pas par de vrais utilisateurs. L'une d'elles (la durée moyenne en janvier et en juillet) a aussi contribué à la découverte des trajets anormalement longs, donc à la v6.
 - La question 4 a été précisée entre la v1 et la v2 (« Donne le numéro du mois »), parce que l'ancienne formulation acceptait plusieurs formats de réponse.
 - Seul le SQL est évalué. La phrase rédigée par le modèle ne l'est pas encore.
 
