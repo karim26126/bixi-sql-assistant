@@ -129,4 +129,70 @@ CASES = [
             LIMIT 5
         """,
     },
+        {
+        "id": 11,
+        "difficulty": "facile",
+        "question": "Combien de stations y a-t-il à Rosemont ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_stations
+            FROM stations
+            WHERE borough = 'Rosemont - La Petite-Patrie'
+        """,
+    },
+    {
+        "id": 12,
+        "difficulty": "facile",
+        "question": "Combien de trajets n'ont jamais été terminés ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_trajets
+            FROM trips
+            WHERE ended_at IS NULL
+        """,
+    },
+    {
+        "id": 13,
+        "difficulty": "difficile",
+        "question": "Quel pourcentage des trajets commence la fin de semaine (samedi ou dimanche) ?",
+        "sql": """
+            SELECT 100.0 * COUNT(*) FILTER (
+                WHERE EXTRACT(ISODOW FROM started_at AT TIME ZONE 'America/Toronto') IN (6, 7)
+            ) / COUNT(*) AS pourcentage
+            FROM trips
+        """,
+    },
+    {
+        "id": 14,
+        "difficulty": "moyenne",
+        "question": "Combien de trajets durent plus d'une heure ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_trajets
+            FROM trips
+            WHERE ended_at - started_at > INTERVAL '1 hour'
+        """,
+    },
+    {
+        "id": 15,
+        "difficulty": "difficile",
+        "question": "Quelle station a le plus grand écart entre son nombre de départs et son nombre d'arrivées, dans un sens ou dans l'autre ?",
+        "sql": """
+            WITH departs AS (
+                SELECT start_station_id AS station_id, COUNT(*) AS nb
+                FROM trips
+                GROUP BY start_station_id
+            ),
+            arrivees AS (
+                SELECT end_station_id AS station_id, COUNT(*) AS nb
+                FROM trips
+                WHERE end_station_id IS NOT NULL
+                GROUP BY end_station_id
+            )
+            SELECT s.name
+            FROM stations s
+            LEFT JOIN departs d ON d.station_id = s.station_id
+            LEFT JOIN arrivees a ON a.station_id = s.station_id
+            ORDER BY ABS(COALESCE(d.nb, 0) - COALESCE(a.nb, 0)) DESC
+            LIMIT 1
+        """,
+    },
+
 ]
