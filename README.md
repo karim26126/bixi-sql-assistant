@@ -76,6 +76,7 @@ L'API se teste ensuite sur `http://127.0.0.1:8000/docs`, avec l'endpoint `POST /
 - **Des stations changent de position.** 141 noms de stations de départ ont plusieurs positions dans l'année. L'écart dépasse 150 m pour une seule d'entre elles (Jeanne-Mance / Van Horne, environ 400 m). Un simple `SELECT DISTINCT` aurait créé des doublons.
 - **Des stations sont écrites de deux façons.** 7 stations apparaissaient en double à cause d'une majuscule (`University / des Pins` et `University / Des Pins`), et leurs trajets étaient répartis entre les deux. Elles sont maintenant fusionnées.
 - **Des trajets n'ont pas de fin.** 51 822 trajets (0,4 %) n'ont pas d'heure d'arrivée.
+- **Quelques trajets durent des mois.** 45 441 trajets (0,3 %) dépassent 2 heures, et le plus long atteint 258 jours, alors que la fiche du jeu de données annonce que les trajets de plus de 2 heures sont exclus. À eux seuls, ils font passer la durée moyenne de 13,7 à 16,8 minutes. L'assistant les écarte donc des durées moyennes, et seulement là.
 - **Des stations n'ont pas d'arrondissement.** C'est le cas de 5 stations, dont `cyclo` et `MTL-lab-20-docks`, qui semblent être des stations internes ou de test.
 - **Les noms d'arrondissement sont irréguliers :** `Rosemont - La Petite-Patrie`, `Villeray—Saint-Michel—Parc-Extension`, `LÎle-Bizard - Sainte-Geneviève`. La colonne contient aussi des villes, comme Laval et Longueuil.
 
@@ -119,6 +120,12 @@ Le jeu est ensuite passé à 19 questions, avec des noms abrégés ou mal écrit
 | v2 | Aucun, nouvelle mesure | 93 % (53/57) |
 | v3 | Noms exacts des arrondissements lus dans la base, et délai maximal de 5 à 10 s | 98 % (56/57) |
 | v4 | Balises de code retirées du SQL généré | 100 % (57/57) |
+
+Puis à 25 questions, dont 5 auxquelles l'assistant doit refuser de répondre :
+
+| Version | Changement | Score |
+|---|---|---|
+| v5 | Possibilité de refuser une question | 100 % (75/75) |
 
 Toutes les erreurs de la v1 venaient du fuseau horaire. L'une des questions réussissait 2 fois sur 3 : un seul essai aurait pu cacher le problème.
 

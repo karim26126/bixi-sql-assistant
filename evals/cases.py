@@ -71,7 +71,7 @@ CASES = [
         "sql": """
             SELECT AVG(EXTRACT(EPOCH FROM ended_at - started_at)) / 60 AS duree_moyenne_min
             FROM trips
-            WHERE ended_at IS NOT NULL
+            WHERE ended_at - started_at <= INTERVAL '2 hours'
         """,
     },
     {

@@ -43,11 +43,11 @@ HOLDOUT = [
     {
         "id": 4,
         "difficulty": "moyenne",
-        "question": "Combien de temps a duré le plus long trajet, en minutes ?",
-        "decimals": 0,
+        "question": "Combien de trajets durent moins de 5 minutes ?",
         "sql": """
-            SELECT MAX(EXTRACT(EPOCH FROM ended_at - started_at)) / 60 AS duree_max_min
+            SELECT COUNT(*) AS nb_trajets
             FROM trips
+            WHERE ended_at - started_at < INTERVAL '5 minutes'
         """,
     },
     {
@@ -91,7 +91,8 @@ HOLDOUT = [
         "sql": """
             SELECT AVG(EXTRACT(EPOCH FROM ended_at - started_at)) / 60 AS duree_moyenne_min
             FROM trips
-            WHERE EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto') IN (1, 7)
+            WHERE ended_at - started_at <= INTERVAL '2 hours'
+              AND EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto') IN (1, 7)
             GROUP BY EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto')
         """,
         # Même réponse sur une seule ligne : une colonne par mois.
@@ -104,6 +105,7 @@ HOLDOUT = [
                     WHERE EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto') = 7
                 ) / 60 AS juillet
             FROM trips
+            WHERE ended_at - started_at <= INTERVAL '2 hours'
         """,
     },
     {

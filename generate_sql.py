@@ -32,6 +32,11 @@ CREATE TABLE trips(
 Les dates sont stockées en UTC. Les questions portent sur l'heure de Montréal :
 convertis toujours avec AT TIME ZONE 'America/Toronto' avant d'extraire une date,
 un mois, un jour ou une heure, et avant de filtrer sur une période.
+
+Environ 0,3 % des trajets durent plus de 2 heures, parfois des mois : ce sont des anomalies.
+Pour calculer une durée moyenne ou médiane, exclus-les avec ended_at - started_at <= INTERVAL '2 hours'.
+Garde-les dans tous les autres calculs.
+
 Réponds uniquement avec une seule requête SELECT, sans explication ni bloc de code.
 
 Exception : n'écris pas de requête dans l'un de ces cas.
