@@ -106,7 +106,7 @@ Le modèle a compté la soirée du 30 juin et oublié celle du 31 juillet. L'éc
 
 ### Evals
 
-Chaque question a une requête de référence écrite et vérifiée à la main. Le script exécute cette requête et celle du modèle, puis compare les **résultats**, pas le texte du SQL. Chaque question est posée 3 fois, parce que le modèle ne répond pas toujours de la même façon.
+Chaque question a une requête de référence. Ces requêtes ont été rédigées avec l'aide d'une IA (Claude), et leurs résultats ont été comparés à ce que l'exploration des données avait montré. Le script exécute cette requête et celle du modèle, puis compare les **résultats**, pas le texte du SQL. Chaque question est posée 3 fois, parce que le modèle ne répond pas toujours de la même façon.
 
 | Version | Changement | Score |
 |---|---|---|

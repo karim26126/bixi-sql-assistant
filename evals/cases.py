@@ -270,4 +270,41 @@ CASES = [
         "question": "y a combien de stations en tout",
         "sql": "SELECT COUNT(*) AS nb_stations FROM stations",
     },
+    {
+        "id": 26,
+        "difficulty": "facile",
+        "question": "Combien de trajets partent de Laval ?",
+        "sql": """
+            SELECT COUNT(*) AS nb_trajets
+            FROM trips t
+            JOIN stations s ON s.station_id = t.start_station_id
+            WHERE s.borough = 'Laval'
+        """,
+    },
+    {
+        "id": 27,
+        "difficulty": "moyenne",
+        "question": "Quel est le numéro du mois avec le moins de trajets ?",
+        "sql": """
+            SELECT EXTRACT(MONTH FROM started_at AT TIME ZONE 'America/Toronto') AS mois
+            FROM trips
+            GROUP BY mois
+            ORDER BY COUNT(*)
+            LIMIT 1
+        """,
+    },
+    {
+        "id": 28,
+        "difficulty": "difficile",
+        "question": "Quelles sont les 3 stations où finissent le plus de trajets commencés entre 7 h et 9 h ?",
+        "sql": """
+            SELECT s.name, COUNT(*) AS nb_trajets
+            FROM trips t
+            JOIN stations s ON s.station_id = t.end_station_id
+            WHERE EXTRACT(HOUR FROM t.started_at AT TIME ZONE 'America/Toronto') IN (7, 8)
+            GROUP BY s.name
+            ORDER BY nb_trajets DESC
+            LIMIT 3
+        """,
+    },
 ]

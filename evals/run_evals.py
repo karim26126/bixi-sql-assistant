@@ -6,6 +6,7 @@ python -m evals.run_evals refs       réponses de référence du jeu caché, san
 """
 
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 from evals.cases import CASES
@@ -45,6 +46,7 @@ def run(cases: list[dict]) -> list[str]:
     """Pose toutes les questions et renvoie les lignes du rapport."""
     lines = []
     total = 0
+    by_difficulty = defaultdict(lambda: [0, 0])  # difficulté -> [réussites, essais]
 
     def report(line: str) -> None:
         print(line, flush=True)
@@ -55,11 +57,15 @@ def run(cases: list[dict]) -> list[str]:
         results = [check_case(case, references) for _ in range(RUNS)]
         passed = sum(ok for ok, _ in results)
         total += passed
+        by_difficulty[case["difficulty"]][0] += passed
+        by_difficulty[case["difficulty"]][1] += RUNS
         report(f"{case['id']:>2}. {passed}/{RUNS} [{case['difficulty']}] {case['question']}")
         for ok, response in results:
             if not ok:
                 report(f"    {response}\n")
 
+    for difficulty, (passed, tried) in by_difficulty.items():
+        report(f"{difficulty:<10} {passed}/{tried} = {100 * passed / tried:.0f} %")
     attempts = len(cases) * RUNS
     report(f"Score : {total}/{attempts} = {100 * total / attempts:.0f} %")
     return lines

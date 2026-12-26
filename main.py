@@ -1,6 +1,4 @@
-import os
 import time
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from generate_sql import CannotAnswer, generate_sql
