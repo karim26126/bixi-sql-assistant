@@ -10,15 +10,16 @@ MAX_ROWS = 100
 
 
 def run_query(sql: str) -> tuple[list[str], list[tuple]]:
-    validate_sql(sql)
     """Exécute une requête en lecture seule et renvoie les colonnes et les lignes."""
+    validate_sql(sql)
+    
     with psycopg.connect(host="127.0.0.1",
         port=5432,
         dbname="bixi",
         user="bixi_reader",
         password=os.getenv("READER_PASSWORD"),
     ) as conn:
-        with conn.cursor() as cur:
+        with conn.cursor(name="lecture") as cur:
             cur.execute(sql)
             columns = [col.name for col in cur.description]
             rows = cur.fetchmany(MAX_ROWS)
