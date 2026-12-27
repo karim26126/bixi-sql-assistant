@@ -2,7 +2,15 @@
 
 Un assistant qui répond en français à des questions sur le réseau BIXI, en générant et en exécutant du SQL sur 14,2 millions de trajets réels.
 
-> **En cours.** L'API répond à des questions en français, et sa précision est mesurée par des evals. Prochaine étape : une démonstration en images.
+![Démonstration : trois questions posées à l'assistant](demo.gif)
+
+*Les temps d'attente sont coupés : une réponse prend de 5 à 8 secondes dans cet enregistrement.*
+
+**En bref :**
+
+- **87 %** de bonnes réponses sur un jeu de 15 questions jamais vues, dont **100 %** sur les questions de calcul ([détails](#résultats)).
+- Le SQL généré passe par trois couches de protection avant d'atteindre les données ([détails](#sécurité)).
+- L'assistant refuse de répondre quand les données ne le permettent pas.
 
 ## Fonctionnement
 
@@ -11,6 +19,17 @@ Un assistant qui répond en français à des questions sur le réseau BIXI, en g
 3. La requête est exécutée avec un compte en lecture seule.
 4. Le modèle reformule le résultat en français. L'API renvoie la réponse, le SQL et les données brutes.
 5. La question, le SQL, la durée et l'erreur éventuelle sont ajoutés à un journal.
+
+```mermaid
+flowchart LR
+    U[Utilisateur] -->|question| A[API FastAPI]
+    A <-->|"question → SQL"| M[Claude Haiku 5.5]
+    A --> V[Validation du SQL]
+    V -->|lecture seule| P[(PostgreSQL)]
+    P -->|résultat| A
+    A <-->|"résultat → phrase"| M
+    A -->|réponse + SQL| U
+```
 
 **Technologies :** Python, FastAPI, PostgreSQL 17, Docker, API Claude, pytest.
 
@@ -136,6 +155,13 @@ Puis à 25 questions, dont 5 auxquelles l'assistant doit refuser de répondre :
 | v5 | Possibilité de refuser une question | 100 % (75/75) |
 | v6 | Trajets de plus de 2 h exclus des durées moyennes (la référence avait la même erreur) | 100 % (75/75) |
 
+Et enfin à 29 questions, dont 6 refus attendus :
+
+| Version | Changement | Score |
+|---|---|---|
+| v7 | L'assistant sait que la base ne couvre que 2025, et annonce son interprétation quand la question est vague | 99 % (86/87) |
+| v7 corrigée | Un curseur côté serveur doublait la durée des requêtes lourdes : remplacé par un `LIMIT` | 100 % (87/87) |
+
 Toutes les erreurs de la v1 venaient du fuseau horaire. L'une des questions réussissait 2 fois sur 3 : un seul essai aurait pu cacher le problème.
 
 **Ce qui compte comme une bonne réponse :** les valeurs attendues doivent toutes être présentes, avec le même nombre de lignes. Le nom des colonnes, leur ordre, l'ordre des lignes et les colonnes supplémentaires sont ignorés. Les nombres sont arrondis à une décimale.
@@ -150,7 +176,7 @@ Ces 15 questions n'ont servi qu'une fois, après avoir figé le prompt. C'est la
 | Refus attendu (6 questions) | 67 % (12/18) |
 | **Total** | **87 % (39/45)** |
 
-Les deux échecs sont des questions vagues : « C'est quoi la meilleure station ? » et « Est-ce qu'il y a beaucoup de monde le matin ? ». L'assistant a choisi une interprétation raisonnable (la station avec le plus de départs, le nombre de trajets le matin) au lieu de refuser. Le SQL est correct, mais l'utilisateur n'est pas forcément averti de cette interprétation.
+Les deux échecs sont des questions vagues : « C'est quoi la meilleure station ? » et « Est-ce qu'il y a beaucoup de monde le matin ? ». L'assistant a choisi une interprétation raisonnable (la station avec le plus de départs, le nombre de trajets le matin) au lieu de refuser. Le SQL est correct, mais l'utilisateur n'était pas averti de cette interprétation. La v7 demande au modèle de l'annoncer (« Si on compte les départs, ... »). Le jeu caché n'a pas été relancé depuis : ce score est celui de la v6.
 
 ### Limites actuelles
 
