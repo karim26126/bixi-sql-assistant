@@ -1,5 +1,6 @@
 import os
 
+from validate_sql import validate_sql
 import psycopg
 from dotenv import load_dotenv
 
@@ -9,6 +10,7 @@ MAX_ROWS = 100
 
 
 def run_query(sql: str) -> tuple[list[str], list[tuple]]:
+    validate_sql(sql)
     """Exécute une requête en lecture seule et renvoie les colonnes et les lignes."""
     with psycopg.connect(host="127.0.0.1",
         port=5432,

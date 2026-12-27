@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-
+from validate_sql import validate_sql
 from generate_sql import CannotAnswer, clean_sql, parse_response
 from main import app
 
@@ -68,3 +68,4 @@ def test_sql_sans_balises_inchange():
 def test_un_refus_leve_cannot_answer():
     with pytest.raises(CannotAnswer, match="Pas de prix."):
         parse_response("REFUS : Pas de prix.")
+
