@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant BIXI</title>
+<style>
+  :root { --fond: #f6f7f5; --carte: #fff; --encre: #1b2420; --doux: #5d6964; --trait: #d9deda; --accent: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #141917; --carte: #1d2421; --encre: #e8edea; --doux: #9aa6a0; --trait: #35403b; --accent: #f0776d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.55 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 16px; }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .doux { color: var(--doux); }
+  form { display: flex; gap: 8px; margin: 28px 0 12px; }
+  input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; color: inherit; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  form button { padding: 12px 20px; font-weight: 600; color: var(--fond); background: var(--encre); border: 0; }
+  form button:disabled { opacity: 0.5; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #exemples { display: flex; flex-wrap: wrap; gap: 8px; }
+  #exemples button { padding: 5px 11px; font-size: 14px; color: var(--doux); background: none; border: 1px solid var(--trait); }
+  #resultat { margin-top: 32px; padding: 22px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; }
+  #reponse { font-size: 20px; line-height: 1.45; }
+  #reponse.erreur { color: var(--accent); }
+  .defile { overflow-x: auto; margin-top: 18px; max-height: 380px; }
+  table { border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 18px 6px 0; text-align: left; border-bottom: 1px solid var(--trait); }
+  th { font-weight: 600; color: var(--doux); }
+  details { margin-top: 18px; font-size: 15px; }
+  summary { cursor: pointer; color: var(--doux); }
+  pre { margin: 10px 0 0; padding: 12px; overflow-x: auto; white-space: pre-wrap; font-size: 14px; background: var(--fond); border-radius: 8px; }
+  footer { margin-top: 32px; font-size: 14px; }
+  @media (max-width: 480px) { form { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Assistant BIXI</h1>
+  <p class="doux">Pose une question sur les 14,2 millions de trajets de 2025.</p>
+
+  <form id="formulaire">
+    <input id="question" aria-label="Ta question" placeholder="Combien de trajets en juillet ?" minlength="5" maxlength="500" required autofocus>
+    <button id="envoyer">Demander</button>
+  </form>
+  <div id="exemples">
+    <button type="button">Quelles sont les 5 stations avec le plus de départs ?</button>
+    <button type="button">Combien de trajets par mois ?</button>
+    <button type="button">C'est quoi la meilleure station ?</button>
+    <button type="button">Combien coûte un abonnement ?</button>
+  </div>
+
+  <section id="resultat" aria-live="polite" hidden>
+    <p id="reponse"></p>
+    <div class="defile"><table id="tableau"></table></div>
+    <details id="details"><summary>Voir la requête SQL</summary><pre id="sql"></pre></details>
+  </section>
+
+  <footer class="doux">Données : historique des déplacements 2025, BIXI Montréal. Projet étudiant, sans lien avec BIXI.</footer>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function formatCell(value) {
+    if (value === null) return "—";
+    if (typeof value === "number") return value.toLocaleString("fr-CA", { maximumFractionDigits: 2 });
+    return value;
+  }
+
+  // textContent, jamais innerHTML : le texte vient du modèle, on ne l'exécute pas comme du HTML.
+  function addRow(cells, tag) {
+    const row = $("tableau").insertRow();
+    for (const cell of cells) {
+      row.appendChild(document.createElement(tag)).textContent = cell;
+    }
+  }
+
+  function show(text, { sql = null, columns = [], rows = [], isError = false } = {}) {
+    $("resultat").hidden = false;
+    $("reponse").textContent = text;
+    $("reponse").classList.toggle("erreur", isError);
+    $("tableau").replaceChildren();
+    if (rows.length > 1) {
+      addRow(columns, "th");
+      rows.forEach((row) => addRow(row.map(formatCell), "td"));
+    }
+    $("details").hidden = !sql;
+    $("sql").textContent = sql ?? "";
+  }
+
+  async function ask(text) {
+    $("envoyer").disabled = true;
+    show("Je cherche…");
+    try {
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await response.json();
+      if (response.ok) show(data.answer, data);
+      else show("Je n'ai pas réussi à répondre. Essaie de reformuler ta question.", { isError: true });
+    } catch {
+      show("Le serveur ne répond pas. Vérifie qu'il est démarré.", { isError: true });
+    } finally {
+      $("envoyer").disabled = false;
+    }
+  }
+
+  $("formulaire").addEventListener("submit", (event) => {
+    event.preventDefault();
+    ask($("question").value);
+  });
+  $("exemples").addEventListener("click", (event) => {
+    if (event.target.tagName !== "BUTTON" || $("envoyer").disabled) return;
+    $("question").value = event.target.textContent;
+    ask(event.target.textContent);
+  });
+</script>
+</body>
+</html>

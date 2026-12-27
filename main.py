@@ -1,6 +1,7 @@
 import time
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from generate_sql import CannotAnswer, generate_sql
@@ -17,6 +18,11 @@ class Question(BaseModel):
 app = FastAPI()
 
 
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse("index.html")
+
+
 @app.get("/health")
 async def health_check():
     return {"status": "OK"}
@@ -30,7 +36,7 @@ def ask_question(question: Question):
     try:
         sql = generate_sql(question.text)
         columns, rows = run_query(sql)
-        answer = write_answer(question.text, columns, rows)
+        answer = write_answer(question.text, sql, columns, rows)
     except CannotAnswer as refusal:
         columns, rows, answer = [], [], str(refusal)
     except Exception as exc:

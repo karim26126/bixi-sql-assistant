@@ -307,4 +307,10 @@ CASES = [
             LIMIT 3
         """,
     },
+    {
+        "id": 29,
+        "difficulty": "refus",
+        "question": "Combien de trajets en juillet 2024 ?",
+        "refusal": True,
+    },
 ]

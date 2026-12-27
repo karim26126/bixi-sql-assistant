@@ -13,10 +13,16 @@ def test_health_check():
     assert response.json() == {"status": "OK"}
 
 
+def test_page_accueil():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+
+
 def test_ask_question(monkeypatch):
     monkeypatch.setattr("main.generate_sql", lambda question: "SELECT 42 AS nb")
     monkeypatch.setattr("main.run_query", lambda sql: (["nb"], [(42,)]))
-    monkeypatch.setattr("main.write_answer", lambda question, columns, rows: "Il y en a 42.")
+    monkeypatch.setattr("main.write_answer", lambda question, sql, columns, rows: "Il y en a 42.")
     monkeypatch.setattr("main.log_question", lambda *args: None)
 
     response = client.post("/ask", json={"text": "Combien de trajets en juillet ?"})

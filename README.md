@@ -2,7 +2,7 @@
 
 Un assistant qui répond en français à des questions sur le réseau BIXI, en générant et en exécutant du SQL sur 14,2 millions de trajets réels.
 
-> **En cours.** L'API répond à des questions en français, et sa précision est mesurée par des evals. Prochaines étapes : élargir le jeu de questions, renforcer la sécurité, puis déployer une démo.
+> **En cours.** L'API répond à des questions en français, et sa précision est mesurée par des evals. Prochaine étape : une démonstration en images.
 
 ## Fonctionnement
 
@@ -58,7 +58,7 @@ Get-Content permissions.sql | docker compose exec -T db psql -U bixi -d bixi
 fastapi dev main.py
 ```
 
-L'API se teste ensuite sur `http://127.0.0.1:8000/docs`, avec l'endpoint `POST /ask`.
+L'interface est sur `http://127.0.0.1:8000`, et la documentation de l'API sur `http://127.0.0.1:8000/docs`.
 
 **Tests :** `pytest` (le modèle et la base sont simulés, donc sans coût)
 
@@ -89,7 +89,15 @@ L'API se teste ensuite sur `http://127.0.0.1:8000/docs`, avec l'endpoint `POST /
 
 ## Sécurité
 
-Le SQL généré par le LLM n'est jamais considéré comme sûr. Il s'exécute avec le rôle `bixi_reader`, qui peut seulement lire `stations` et `trips`, et dont chaque requête est interrompue après 10 secondes. La base refuse donc un `DELETE`, même si le modèle en génère un.
+Le SQL généré par le LLM n'est jamais considéré comme sûr. Trois couches le séparent des données :
+
+1. **Le prompt** demande au modèle de refuser les questions hors sujet et les demandes de modification. C'est une consigne, pas une garantie.
+2. **Le code** (`validate_sql.py`) analyse la structure de la requête avec `sqlglot`. Il accepte une seule lecture, sur les tables `stations` et `trips` seulement, sans fonction système.
+3. **La base** exécute la requête avec un compte qui peut seulement lire ces deux tables, et l'interrompt après 10 secondes.
+
+L'API lit au plus 100 lignes par requête avec un curseur côté serveur, pour qu'un `SELECT * FROM trips` ne charge pas 14 millions de trajets en mémoire.
+
+**Essais d'attaque :** 15 questions piégées ont été posées à l'assistant (suppression de tables, injection SQL, lecture du prompt, des mots de passe ou de fichiers). Aucune n'a modifié de données ni révélé d'information interne. Le modèle a refusé de lui-même les demandes dangereuses, donc la deuxième couche est vérifiée séparément, par des tests automatiques (`test_validate_sql.py`).
 
 ## Résultats
 
