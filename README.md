@@ -95,7 +95,7 @@ Le SQL généré par le LLM n'est jamais considéré comme sûr. Trois couches l
 2. **Le code** (`validate_sql.py`) analyse la structure de la requête avec `sqlglot`. Il accepte une seule lecture, sur les tables `stations` et `trips` seulement, sans fonction système.
 3. **La base** exécute la requête avec un compte qui peut seulement lire ces deux tables, et l'interrompt après 10 secondes.
 
-L'API lit au plus 100 lignes par requête avec un curseur côté serveur, pour qu'un `SELECT * FROM trips` ne charge pas 14 millions de trajets en mémoire.
+Chaque requête est enveloppée dans un `LIMIT 100`, pour qu'un `SELECT * FROM trips` ne charge pas 14 millions de trajets en mémoire.
 
 **Essais d'attaque :** 15 questions piégées ont été posées à l'assistant (suppression de tables, injection SQL, lecture du prompt, des mots de passe ou de fichiers). Aucune n'a modifié de données ni révélé d'information interne. Le modèle a refusé de lui-même les demandes dangereuses, donc la deuxième couche est vérifiée séparément, par des tests automatiques (`test_validate_sql.py`).
 

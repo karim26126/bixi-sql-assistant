@@ -9,20 +9,25 @@ load_dotenv()
 MAX_ROWS = 100
 
 
+def limit_rows(sql: str) -> str:
+    """Enveloppe la requête pour que la base ne renvoie jamais plus de MAX_ROWS lignes."""
+    return f"SELECT * FROM (\n{sql.strip().rstrip(';')}\n) AS resultat LIMIT {MAX_ROWS}"
+
+
 def run_query(sql: str) -> tuple[list[str], list[tuple]]:
-    """Exécute une requête en lecture seule et renvoie les colonnes et les lignes."""
+    """Valide une requête, l'exécute en lecture seule et renvoie les colonnes et les lignes."""
     validate_sql(sql)
-    
-    with psycopg.connect(host="127.0.0.1",
+    with psycopg.connect(
+        host="127.0.0.1",
         port=5432,
         dbname="bixi",
         user="bixi_reader",
         password=os.getenv("READER_PASSWORD"),
     ) as conn:
-        with conn.cursor(name="lecture") as cur:
-            cur.execute(sql)
+        with conn.cursor() as cur:
+            cur.execute(limit_rows(sql))
             columns = [col.name for col in cur.description]
-            rows = cur.fetchmany(MAX_ROWS)
+            rows = cur.fetchall()
     return columns, rows
 
 
